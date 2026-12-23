@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Code, Cpu, GitBranch, Split, Database, Play, RotateCcw, Layers } from 'lucide-react';
 import { Button } from './Button';
+import { Page } from './Page';
 
 interface TechnicalGuideProps {
   onBack: () => void;
@@ -94,204 +94,72 @@ export const TechnicalGuide: React.FC<TechnicalGuideProps> = ({ onBack }) => {
     setIsPlaying(false);
   };
 
-  return (
-    <div className="min-h-screen bg-white font-sans text-tech-black">
-      <style>{`
-        @keyframes popIn {
-          0% { opacity: 0; transform: scale(0.5); }
-          70% { transform: scale(1.1); }
-          100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseRing {
-          0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-          70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
-        .anim-pop { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-        .anim-slide { animation: slideUp 0.5s ease-out forwards; }
-        .anim-pulse-ring { animation: pulseRing 1.5s infinite; }
-      `}</style>
-
-      {/* Header */}
-      <div className="bg-white/95 backdrop-blur-sm border-b border-tech-light/30 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-            <Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={18} />}>
-                Kembali
-            </Button>
-            <span className="text-sm font-bold font-heading text-tech-black hidden sm:inline">Dokumentasi Teknis</span>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-4 py-12 pb-32">
-        
-        {/* Hero Section */}
-        <div className="text-center mb-16 space-y-4">
-            <div className="inline-flex items-center justify-center p-3 bg-gray-100 rounded-xl mb-4 text-tech-dim">
-                <Cpu size={32} />
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold font-heading">Under The Hood</h1>
-            <p className="text-lg text-tech-dim max-w-2xl mx-auto">
-                Visualisasi interaktif algoritma <em>Longest Common Subsequence</em> (LCS) yang digunakan Smart Merge.
-            </p>
-        </div>
-
-        {/* Interactive Simulation Card */}
-        <div className="bg-tech-black rounded-2xl p-6 md:p-8 text-white shadow-2xl mb-20 relative overflow-hidden border border-gray-800 min-h-[500px] flex flex-col">
-             <div className="absolute top-0 right-0 p-32 bg-tech-base opacity-10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-             
-             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 relative z-10 flex-none">
-                <div>
-                    <h2 className="text-xl font-bold font-heading text-white flex items-center gap-2">
-                        <Code className="text-emerald-400" />
-                        Live Simulation
-                    </h2>
-                    <p className="text-gray-400 text-sm mt-1">Simulasi proses merge dengan deteksi teks baru.</p>
-                </div>
-                <div className="mt-4 md:mt-0 flex gap-2">
-                    <Button 
-                        variant="secondary" 
-                        onClick={resetAnimation}
-                        disabled={isPlaying || step === 0}
-                        className="bg-gray-800 text-white border-gray-700 hover:bg-gray-700 hover:text-white"
-                        icon={<RotateCcw size={16} />}
-                    >
-                        Reset
-                    </Button>
-                    <Button 
-                        onClick={runSimulation}
-                        disabled={isPlaying}
-                        className={`bg-emerald-500 hover:bg-emerald-600 text-white border-none transition-all ${isPlaying ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        icon={isPlaying ? <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin block mr-2"/> : <Play size={16} />}
-                    >
-                        {step === 4 ? 'Replay' : isPlaying ? 'Running...' : 'Start Simulation'}
-                    </Button>
-                </div>
-             </div>
-
-             {/* Animation Stage */}
-             <div className="space-y-8 relative z-10 flex-1">
-                
-                {/* Stage 1: Tokens */}
-                <div className={`transition-all duration-500 ${step >= 1 ? 'opacity-100 translate-y-0' : 'opacity-30 translate-y-4'}`}>
-                    <div className="flex items-center gap-2 mb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">
-                        <Split size={14} /> Phase 1: Tokenization
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
-                         {/* Input A */}
-                         <div>
-                            <div className="text-xs text-gray-500 mb-2 font-mono">Input A</div>
-                            <div className="flex flex-wrap gap-2 min-h-[40px]">
-                                {tokensA.map((t, i) => (
-                                    <span key={`A-${i}`} className={`px-2 py-1 bg-gray-800 border border-gray-700 rounded text-sm font-mono transition-all duration-300
-                                        ${i <= visibleTokensA ? 'anim-pop opacity-100' : 'opacity-0 scale-50'}
-                                        ${scanIndex === i && step === 2 ? 'ring-2 ring-emerald-500 bg-gray-700 shadow-[0_0_15px_rgba(16,185,129,0.5)]' : ''}
-                                    `} style={{ animationDelay: `${i * 0.05}s` }}>
-                                        {t}
-                                    </span>
-                                ))}
-                            </div>
-                         </div>
-                         {/* Input B */}
-                         <div>
-                            <div className="text-xs text-gray-500 mb-2 font-mono">Input B</div>
-                            <div className="flex flex-wrap gap-2 min-h-[40px]">
-                                {tokensB.map((t, i) => (
-                                    <span key={`B-${i}`} className={`px-2 py-1 bg-gray-800 border border-gray-700 rounded text-sm font-mono transition-all duration-300
-                                        ${i <= visibleTokensB ? 'anim-pop opacity-100' : 'opacity-0 scale-50'}
-                                        ${scanIndex === i && step === 2 ? 'ring-2 ring-emerald-500 bg-gray-700 shadow-[0_0_15px_rgba(16,185,129,0.5)]' : ''}
-                                    `} style={{ animationDelay: `${i * 0.05}s` }}>
-                                        {t}
-                                    </span>
-                                ))}
-                            </div>
-                         </div>
-                    </div>
-                </div>
-
-                {/* Stage 2: Scanner Indicator */}
-                {step === 2 && (
-                    <div className="absolute top-[30%] left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-md px-4 py-2 rounded-full border border-emerald-500/50 text-emerald-400 text-xs font-bold font-mono anim-pulse-ring shadow-lg z-20 flex items-center gap-2 transition-all duration-300">
-                        <Database size={14} className="animate-spin-slow" /> 
-                        SCANNING TOKEN [{scanIndex >= 0 ? scanIndex : '...'}]
-                        {scanIndex >= 0 && scanIndex < tokensA.length && (
-                            tokensA[scanIndex] === tokensB[scanIndex] 
-                            ? <span className="bg-emerald-500 text-black text-[10px] px-1 rounded ml-1 font-bold">MATCH</span>
-                            : <span className="bg-rose-500 text-white text-[10px] px-1 rounded ml-1 font-bold">DIFF</span>
-                        )}
-                    </div>
-                )}
-
-                {/* Stage 3: Result Construction */}
-                <div className={`transition-all duration-500 ${step >= 3 ? 'opacity-100 translate-y-0' : 'opacity-30 translate-y-4'}`}>
-                    <div className="flex items-center gap-2 mb-2 text-xs font-bold text-gray-400 uppercase tracking-widest">
-                        <GitBranch size={14} /> Phase 3: Diff Construction
-                    </div>
-                    <div className="p-4 bg-gray-900/50 rounded-xl border border-gray-800 min-h-[80px] flex items-center flex-wrap gap-2">
-                        {diffItems.length === 0 && <span className="text-gray-600 text-sm italic">Waiting for scan...</span>}
-                        {diffItems.map((item, idx) => (
-                            <div key={idx} className={`anim-slide px-3 py-1.5 rounded-lg border text-sm font-mono font-bold
-                                ${item.type === 'EQ' ? 'bg-gray-800 border-gray-700 text-gray-300' : ''}
-                                ${item.type === 'INS' ? 'bg-emerald-900/40 border-emerald-600/50 text-emerald-400' : ''}
-                                ${item.type === 'CONFLICT' ? 'bg-amber-900/40 border-amber-600/50 text-amber-400' : ''}
-                            `}>
-                                {item.text}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-             </div>
-        </div>
-
-        {/* Detailed Explanation Sections */}
-        <div className="space-y-12 relative">
-            <div className="absolute left-6 md:left-8 top-8 bottom-0 w-px bg-tech-light/20 hidden md:block"></div>
-
-            <section className="relative pl-0 md:pl-24">
-                <div className="hidden md:flex absolute left-0 top-0 w-16 h-16 bg-white border-2 border-tech-black rounded-full items-center justify-center z-10">
-                    <span className="text-xl font-bold font-heading">1</span>
-                </div>
-                <h2 className="text-2xl font-bold font-heading mb-4">Tokenisasi</h2>
-                <p className="text-tech-dim leading-relaxed">
-                    Teks input dipecah menjadi unit-unit terkecil (token). Dalam simulasi ini, kita melihat teks B memiliki kata tambahan <strong>"URGENT"</strong> di antara dua kata yang sama.
-                </p>
-            </section>
-
-            <section className="relative pl-0 md:pl-24">
-                <div className="hidden md:flex absolute left-0 top-0 w-16 h-16 bg-white border-2 border-tech-black rounded-full items-center justify-center z-10">
-                     <span className="text-xl font-bold font-heading">2</span>
-                </div>
-                <h2 className="text-2xl font-bold font-heading mb-4">Detection Logic</h2>
-                <p className="text-tech-dim leading-relaxed">
-                    Sistem mendeteksi dua pola perubahan:
-                    <ul className="list-disc pl-5 mt-2 space-y-2">
-                        <li><strong>Pure Insertion:</strong> Kata "URGENT" muncul di antara dua kata yang cocok ("is" dan "on"). Ini dianggap aman dan otomatis diterima.</li>
-                        <li><strong>Conflict:</strong> Kata "Monday" diganti menjadi "Friday". Karena posisi mereka bertabrakan tanpa pemisah yang cocok, ini ditandai sebagai konflik.</li>
-                    </ul>
-                </p>
-            </section>
-
-            <section className="relative pl-0 md:pl-24">
-                <div className="hidden md:flex absolute left-0 top-0 w-16 h-16 bg-white border-2 border-tech-black rounded-full items-center justify-center z-10">
-                     <span className="text-xl font-bold font-heading">3</span>
-                </div>
-                <h2 className="text-2xl font-bold font-heading mb-4">Result Generation</h2>
-                <p className="text-tech-dim leading-relaxed">
-                    Hasil akhir dikelompokkan berdasarkan jenis perubahan:
-                    <ul className="list-disc pl-5 mt-2 space-y-1">
-                        <li><span className="text-emerald-600 font-bold">Hijau (Insertion)</span>: Teks baru yang tidak menimpa teks lama.</li>
-                        <li><span className="text-amber-600 font-bold">Oranye (Conflict)</span>: Perubahan yang saling menimpa (Edit/Replace).</li>
-                        <li><span className="text-gray-500 font-bold">Abu-abu (Match)</span>: Teks yang sama di kedua versi.</li>
-                    </ul>
-                </p>
-            </section>
-        </div>
-
+  // Token row; the scanned token is outlined while comparing
+  const renderTokens = (label: string, tokens: string[], visible: number) => (
+    <div>
+      <h3 className="card-label">{label}</h3>
+      <div className="tokens">
+        {tokens.map((t, i) => (
+          <span key={i} className={`token ${i <= visible ? '' : 'token-off'} ${scanIndex === i && step === 2 ? 'token-scan' : ''}`}>
+            {t}
+          </span>
+        ))}
       </div>
     </div>
+  );
+
+  const isScanned = step === 2 && scanIndex >= 0 && scanIndex < tokensA.length;
+
+  return (
+    <Page title="Cara kerja" onBack={onBack}>
+      {/* Interactive Simulation */}
+      <section className="card simulation">
+        <div className="pair">
+          {renderTokens('Versi 1', tokensA, visibleTokensA)}
+          {renderTokens('Versi 2', tokensB, visibleTokensB)}
+        </div>
+
+        <p className="scan-status" role="status">
+          {isScanned && (tokensA[scanIndex] === tokensB[scanIndex]
+            ? <span className="status-label ok">Sama</span>
+            : <span className="status-label hedge">Beda</span>)}
+        </p>
+
+        <div>
+          <h3 className="card-label">Hasil</h3>
+          <div className="tokens tokens-result">
+            {diffItems.map((item, idx) => (
+              <span key={idx} className={`token ${item.type === 'INS' ? 'token-new' : ''} ${item.type === 'CONFLICT' ? 'token-conflict' : ''}`}>
+                {item.text.trim()}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="actions">
+          <Button onClick={runSimulation} disabled={isPlaying}>
+            {isPlaying ? 'Berjalan' : step === 4 ? 'Putar lagi' : 'Putar'}
+          </Button>
+          <Button variant="secondary" onClick={resetAnimation} disabled={isPlaying || step === 0}>
+            Reset
+          </Button>
+        </div>
+      </section>
+
+      <dl className="legend">
+        <div>
+          <dt><span className="token">Sama</span></dt>
+          <dd>Kata yang ada di kedua versi, dicocokkan dengan <em>Longest Common Subsequence</em> (LCS).</dd>
+        </div>
+        <div>
+          <dt><span className="token token-new">Tambahan</span></dt>
+          <dd>Kata baru di antara dua kata yang sama. Langsung dipakai.</dd>
+        </div>
+        <div>
+          <dt><span className="token token-conflict">Konflik</span></dt>
+          <dd>Kata yang diganti kata lain. Kamu yang memilih.</dd>
+        </div>
+      </dl>
+    </Page>
   );
 };
